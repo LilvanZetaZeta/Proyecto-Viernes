@@ -1,0 +1,1 @@
+CREATE TABLE personas (id SERIAL PRIMARY KEY, nombre VARCHAR(100), dni VARCHAR(50));

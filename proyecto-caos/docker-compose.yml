@@ -1,0 +1,46 @@
+services:
+  db-caos:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - ./init-db:/docker-entrypoint-initdb.d
+
+  node-srv:
+    build: ./node-app
+    depends_on:
+      - db-caos
+    env_file: .env
+
+  go-srv:
+    build: ./go-app
+    depends_on:
+      - db-caos
+    env_file: .env
+
+  python-srv:
+    build: ./python-app
+    depends_on:
+      - db-caos
+    env_file: .env
+
+  spring-srv:
+    build: ./spring-app
+    depends_on:
+      - db-caos
+    env_file: .env
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    # Nginx ahora depende de que los backends existan
+    depends_on:
+      - node-srv
+      - go-srv
+      - python-srv
+      - spring-srv
